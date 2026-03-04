@@ -1,0 +1,264 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../providers/study_providers.dart';
+import '../../data/models/study_session_model.dart';
+
+class StudySessionScreen extends ConsumerStatefulWidget {
+  const StudySessionScreen({super.key});
+
+  @override
+  ConsumerState<StudySessionScreen> createState() => _StudySessionScreenState();
+}
+
+class _StudySessionScreenState extends ConsumerState<StudySessionScreen> {
+  int _distractionCount = 0;
+  int _appSwitchCount = 0;
+  int _selectedDuration = 50;
+
+  @override
+  Widget build(BuildContext context) {
+    final sessionAsync = ref.watch(studySessionStreamProvider);
+    final timerAsync = ref.watch(timerStreamProvider);
+    
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isBreak
+                              ? [Colors.green.shade300, Colors.green.shade600]
+                              : [Colors.blue.shade300, Colors.blue.shade600],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: (isBreak ? Colors.green : Colors.blue)
+                                .withOpacity(0.3),
+                            blurRadius: 20,
+                            spreadRadius: 5,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          _formatDuration(remainingSeconds),
+                          style: const TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    // Session Stats
+                    if (isSessionActive || isBreak)
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildStatChip(
+                            Icons.warning_amber,
+                            'Distractions',
+                            distractionCount.toString(),
+                            Colors.orange,
+                          ),
+                          const SizedBox(width: 16),
+                          _buildStatChip(
+                            Icons.swap_horiz,
+                            'Switches',
+                            appSwitchCount.toString(),
+                            Colors.purple,
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Control Buttons
+            if (!isSessionActive && !isBreak)
+              Column(
+                children: [
+                  // Duration selector
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('Duration: '),
+                      DropdownButton<int>(
+                        value: _selectedDuration,
+                        items: [25, 50, 90].map((minutes) {
+                          return DropdownMenuItem(
+                            value: minutes,
+                            child: Text('$minutes min'),
+                          );
+                        }).toList(),
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() {
+                              _selectedDuration = value;
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: () => _startSession(ref),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 56),
+                      backgroundColor: Colors.blue,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.play_arrow),
+                        SizedBox(width: 8),
+                        Text('Start Study Session'),
+                      ],
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => _pauseSession(ref),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 56),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(ref.read(studySessionManagerProvider).isPaused 
+                              ? Icons.play_arrow 
+                              : Icons.pause),
+                          const SizedBox(width: 8),
+                          Text(ref.read(studySessionManagerProvider).isPaused 
+                              ? 'Resume' 
+                              : 'Pause'),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => _endSession(ref),
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(0, 56),
+                        backgroundColor: Colors.red,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.stop),
+                          SizedBox(width: 8),
+                          Text('End'),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatChip(IconData icon, String label, String value, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                  fontSize: 16,
+                ),
+              ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: color.withOpacity(0.7),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatDuration(int seconds) {
+    final minutes = seconds ~/ 60;
+    final secs = seconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _startSession(WidgetRef ref) async {
+    try {
+      await ref.read(studySessionManagerProvider).startSession(
+        durationMinutes: _selectedDuration,
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error starting session: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _pauseSession(WidgetRef ref) async {
+    try {
+      final manager = ref.read(studySessionManagerProvider);
+      if (manager.isPaused) {
+        // Resume if already paused
+        await manager.resumeSession();
+      } else {
+        // Pause if active
+        await manager.pauseSession();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _endSession(WidgetRef ref) async {
+    try {
+      await ref.read(studySessionManagerProvider).endSession();
+      setState(() {
+        _distractionCount = 0;
+        _appSwitchCount = 0;
+      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error ending session: $e')),
+        );
+      }
+    }
+  }
+}

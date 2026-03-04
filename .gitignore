@@ -1,0 +1,113 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+Thumbs.db
+desktop.ini
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# VS Code (uncomment if you don't share launch configs)
+# .vscode/
+
+# ── Flutter / Dart ────────────────────────────────────────────────────────────
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication & obfuscation
+app.*.symbols
+app.*.map.json
+
+# ── Android ───────────────────────────────────────────────────────────────────
+/android/app/debug
+/android/app/profile
+/android/app/release
+android/.gradle/
+android/local.properties
+android/key.properties
+**/android/**/gradle-wrapper.jar
+**/android/**/GeneratedPluginRegistrant.java
+
+# Signing keys — never commit these
+*.jks
+*.keystore
+
+# ── iOS / macOS ───────────────────────────────────────────────────────────────
+ios/Pods/
+ios/.symlinks/
+ios/Runner/GeneratedPluginRegistrant.*
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/Generated.xcconfig
+macos/Pods/
+macos/.symlinks/
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+windows/flutter/generated_plugin_registrant.cc
+windows/flutter/generated_plugin_registrant.h
+windows/flutter/generated_plugins.cmake
+*.vcxproj.user
+
+# ── Python backend ────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+backend/.venv/
+backend/venv/
+backend/.env
+backend/*.sqlite
+backend/*.db
+.eggs/
+*.egg-info/
+dist/
+
+# ── Secrets / environment ─────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+secrets.json
+google-services.json
+GoogleService-Info.plist
+
+# ── ML Models (large binaries) ────────────────────────────────────────────────
+assets/models/*.tflite
+ml-models/**/*.pkl
+ml-models/**/*.joblib
+ml-models/**/*.h5
+ml-models/**/*.pt
+ml-models/**/*.onnx
+
+# ── Build log / diagnostic files generated in project root ───────────────────
+app_run.log
+app_run_utf8.log
+build_check.log
+build_check_utf8.log
+build_error*.log
+build_verbose.log
+flutter_log.txt
+flutter_run_fix*.log
+build_log.txt
+analyze_output.txt
+devices.txt
+simple_devices.txt
+
+# ── Scratch / generated data ──────────────────────────────────────────────────
+synthetic_study_data.csv
+time_series_data.csv

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FocusMind</string>
+    <string name="accessibility_service_description">FocusMind uses this service to block distracting apps during study sessions. When a blocked app is opened, you will be returned to the home screen.</string>
+</resources>
